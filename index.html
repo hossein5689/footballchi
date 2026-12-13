@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b16">
+  <title>فوتبال‌چی | FOOTBALLCHI</title>
+  <style>
+    :root {
+      --bg: #071b16;
+      --panel: #102820;
+      --panel2: #15372b;
+      --green: #39df91;
+      --green2: #19b875;
+      --text: #f3fff8;
+      --muted: #b2c9bd;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 5%, rgba(40,180,112,.22), transparent 42%),
+        linear-gradient(145deg, #06130f, #0b261d 55%, #071812);
+    }
+    .wrap { width: min(1080px, 92%); margin: auto; }
+    header {
+      display:flex; align-items:center; justify-content:space-between;
+      padding: 22px 0; gap: 16px;
+    }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:900; letter-spacing:1px; }
+    .ball { font-size:30px; }
+    .brand-name { color:var(--green); font-size:clamp(19px, 3vw, 27px); }
+    .account {
+      color:var(--text); text-decoration:none; border:1px solid #39765c;
+      border-radius:999px; padding:10px 16px; display:flex; align-items:center; gap:8px;
+      background:rgba(16,40,32,.75); font-size:14px;
+    }
+    .hero {
+      min-height: 430px; display:grid; place-items:center; text-align:center;
+      padding: 45px 20px 35px; border:1px solid rgba(100,220,160,.2);
+      border-radius:28px; overflow:hidden; position:relative;
+      background:
+        linear-gradient(180deg, rgba(3,17,12,.30), rgba(3,17,12,.92)),
+        radial-gradient(ellipse at 50% 65%, #267a4c 0%, #123d2b 35%, #0b2119 72%);
+      box-shadow:0 24px 70px rgba(0,0,0,.28);
+    }
+    .stadium { font-size:clamp(70px, 13vw, 130px); filter:drop-shadow(0 12px 22px #0008); }
+    .eyebrow { color:var(--green); font-weight:bold; letter-spacing:3px; font-size:13px; }
+    h1 { font-size:clamp(34px, 7vw, 62px); margin:12px 0; }
+    .lead { color:var(--muted); font-size:clamp(15px, 2.5vw, 19px); line-height:1.9; margin:0 auto; max-width:600px; }
+    .actions { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; width:min(680px,100%); margin:30px auto 0; }
+    .btn {
+      display:flex; justify-content:center; align-items:center; gap:10px;
+      min-height:60px; border-radius:15px; padding:15px 18px;
+      text-decoration:none; font-weight:bold; font-size:16px; transition:.2s;
+    }
+    .btn:hover { transform:translateY(-3px); filter:brightness(1.08); }
+    .primary { background:linear-gradient(135deg,var(--green),var(--green2)); color:#062016; }
+    .secondary { background:#122f24; color:var(--text); border:1px solid #4b9670; }
+    .features { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:22px 0 35px; }
+    .feature { background:rgba(16,40,32,.8); border:1px solid #214b39; border-radius:16px; padding:18px; text-align:center; color:var(--muted); line-height:1.8; }
+    .feature strong { display:block; color:var(--text); margin-bottom:4px; }
+    footer { text-align:center; color:#829d8e; font-size:12px; padding:0 0 25px; }
+    @media (max-width:620px) {
+      header { padding:16px 0; }
+      .account { padding:9px 11px; font-size:12px; }
+      .hero { min-height:490px; padding:35px 16px; border-radius:20px; }
+      .actions { grid-template-columns:1fr; }
+      .features { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><span class="ball">⚽</span><span class="brand-name">FOOTBALLCHI</span></div>
+      <a class="account" href="#" onclick="comingSoon(event)">
+        <span aria-hidden="true">👤</span> ورود / ساخت حساب
+      </a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="stadium" aria-hidden="true">⚽</div>
+          <div class="eyebrow">WELCOME TO FOOTBALLCHI</div>
+          <h1>دنیای فوتبال، اینجاست!</h1>
+          <p class="lead">بازی کن، رقابت کن و کلکسیون کارت‌های فوتبالی خودت رو بساز.</p>
+          <div class="actions">
+            <a class="btn primary" href="game.html">🎮 ورود به نسخه تحت وب</a>
+            <a class="btn secondary" href="footballchi-mobile.apk" download>⬇️ دانلود نسخه موبایل</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="features" aria-label="امکانات فوتبال‌چی">
+        <div class="feature"><strong>🎮 نسخه تحت وب</strong>همین حالا در مرورگر بازی کن</div>
+        <div class="feature"><strong>📱 نسخه موبایل</strong>فایل نصب اندروید به‌زودی اضافه می‌شود</div>
+        <div class="feature"><strong>🏆 رقابت فوتبالی</strong>برای امکانات و بخش‌های جدید آماده باش</div>
+      </section>
+    </main>
+    <footer>© FOOTBALLCHI — ساخته‌شده برای عاشقان فوتبال</footer>
+  </div>
+  <script>
+    function comingSoon(event) {
+      event.preventDefault();
+      alert('ورود و ساخت حساب کاربری به‌زودی فعال می‌شود.');
+    }
+  </script>
+</body>
+</html>
