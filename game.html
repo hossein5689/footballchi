@@ -236,4 +236,593 @@ function playMiniMatch(){
 function openHelp(){$('helpModal').classList.add('show')}function closeHelp(){$('helpModal').classList.remove('show')}
 
 newHand();save();renderQ();renderCollection();
-</script></body></html>
+</script>
+<script>
+(() => {
+"use strict";
+
+/* FOOTBALLCHI 3v3 MATCH ENGINE */
+const $ = id => document.getElementById(id);
+const W = 900, H = 520;
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+
+let selected = [];
+let game = null;
+let frame = 0;
+let running = false;
+let lastTime = 0;
+
+const setup = $("matchSetup");
+const pitch = $("matchPitch");
+const controls = setup.nextElementSibling;
+const oldStart = document.querySelector('#match button[onclick="playMiniMatch()"]');
+const oldBack = document.querySelector("#match > button.back");
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function stop() {
+ running = false;
+ cancelAnimationFrame(frame);
+}
+
+function leaveHome() {
+ stop();
+ pitch.style.display = "none";
+ setup.style.display = "block";
+ if (controls) controls.style.display = "";
+ if (oldBack) oldBack.style.display = "";
+ show("home");
+}
+
+function renderMatchSetup() {
+ stop();
+ pitch.style.display = "none";
+ setup.style.display = "block";
+ if (controls) controls.style.display = "";
+ if (oldBack) oldBack.style.display = "";
+ if (oldStart) oldStart.style.display = "none";
+
+ selected = [];
+
+ setup.innerHTML = `
+ <div style="background:#09251d;color:white;padding:16px;border-radius:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+   <h3 style="color:#b7f36b;margin:0">🏆 FOOTBALLCHI LEAGUE</h3>
+   <button id="fcSetupExit" style="background:#b83d3d;color:white">خروج از مسابقه</button>
+  </div>
+  <p style="color:#c4d9ce">سه بازیکن از کلکسیونت انتخاب کن.</p>
+  <div id="fcCount" style="color:#b7f36b;margin:12px 0">انتخاب شده: ۰ از ۳</div>
+  <div id="fcCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px"></div>
+  <button id="fcStart" disabled style="width:100%;margin-top:16px">شروع مسابقه ⚽</button>
+ </div>`;
+
+ $("fcSetupExit").onclick = leaveHome;
+
+ if (!collection.length) {
+  $("fcCards").innerHTML =
+   '<p style="color:white">کلکسیونت خالی است؛ اول سه کارت بازیکن جمع کن.</p>';
+  return;
+ }
+
+ const grid = $("fcCards");
+
+ collection.forEach((p,i) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.index = i;
+  button.style.cssText =
+   "background:#153b2c;color:white;border:2px solid #42634c;border-radius:12px;padding:12px;min-width:0";
+
+  button.innerHTML = `
+   <div style="font-size:30px">${esc(p.emoji || "⚽")}</div>
+   <b>${esc(p.name)}</b>
+   <div style="font-size:12px;margin-top:5px">${esc(p.position || "")}</div>
+   <div style="color:#b7f36b">قدرت ${Number(p.power)||0}</div>
+   <div class="fcMark">＋ انتخاب</div>`;
+
+  button.onclick = () => {
+   if (selected.includes(i)) {
+    selected = selected.filter(x => x !== i);
+   } else if (selected.length < 3) {
+    selected.push(i);
+   }
+   updateSelection();
+  };
+
+  grid.appendChild(button);
+ });
+
+ function updateSelection() {
+  grid.querySelectorAll("button").forEach(button => {
+   const active = selected.includes(Number(button.dataset.index));
+   button.style.borderColor = active ? "#b7f36b" : "#42634c";
+   button.style.background = active ? "#245b37" : "#153b2c";
+   button.querySelector(".fcMark").textContent =
+    active ? "✓ انتخاب شد" : "＋ انتخاب";
+  });
+
+  $("fcCount").textContent = `انتخاب شده: ${selected.length} از ۳`;
+  $("fcStart").disabled = selected.length !== 3;
+ }
+
+ $("fcStart").onclick = () => {
+  if (selected.length !== 3) return;
+  const team = selected.map(i => collection[i]);
+  startGame(team);
+ };
+}
+
+function makePlayer(card,team,index) {
+ const dir = team === 0 ? 1 : -1;
+ return {
+  card,team,index,
+  x:team===0 ? 175+index*75 : 725-index*75,
+  y:145+index*115,
+  vx:0,vy:0,
+  r:17,
+  speed:105+(Number(card.speed)||Number(card.power)||70)*.25,
+  cooldown:0,
+  facing:dir
+ };
+}
+
+function startGame(myTeam) {
+ stop();
+
+ setup.style.display = "none";
+ if (controls) controls.style.display = "none";
+ if (oldBack) oldBack.style.display = "none";
+ if (oldStart) oldStart.style.display = "none";
+
+ pitch.style.display = "block";
+ pitch.innerHTML = `
+ <div style="background:#071d16;color:white;padding:12px;border-radius:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+   <button id="fcExit" style="background:#b83d3d;color:white">خروج</button>
+   <b style="color:#b7f36b;font-size:18px">⚽ FOOTBALLCHI LEAGUE</b>
+   <b id="fcTimer">01:30</b>
+  </div>
+  <div style="display:flex;justify-content:center;align-items:center;gap:15px;margin:12px 0;font-weight:900">
+   <span style="color:#72baff">آبی</span>
+   <span id="fcScore" style="font-size:27px">۰ - ۰</span>
+   <span style="color:#ff8585">قرمز</span>
+  </div>
+  <canvas id="fcField" width="900" height="520"
+   style="width:100%;height:auto;display:block;border-radius:12px;background:#258044"></canvas>
+  <div id="fcNotice" style="text-align:center;padding:12px;color:#c9f49c">مسابقه شروع شد!</div>
+ </div>`;
+
+ $("fcExit").onclick = () => {
+  stop();
+  renderMatchSetup();
+ };
+
+ const opponents = [...playerCards]
+  .sort(() => Math.random()-.5)
+  .slice(0,3);
+
+ game = {
+  blue:myTeam.map((p,i)=>makePlayer(p,0,i)),
+  red:opponents.map((p,i)=>makePlayer(p,1,i)),
+  ball:{x:W/2,y:H/2,vx:0,vy:0,owner:null},
+  score:[0,0],
+  time:90,
+  pause:0,
+  ended:false,
+  scorer:null
+ };
+
+ game.players = [...game.blue,...game.red];
+ game.canvas = $("fcField");
+ game.ctx = game.canvas.getContext("2d");
+
+ resetPositions();
+ running = true;
+ lastTime = performance.now();
+ frame = requestAnimationFrame(loop);
+}
+
+function resetPositions() {
+ const g=game;
+ g.blue.forEach((p,i)=>{
+  p.x=170+i*75;
+  p.y=145+i*115;
+  p.vx=p.vy=0;
+ });
+ g.red.forEach((p,i)=>{
+  p.x=730-i*75;
+  p.y=145+i*115;
+  p.vx=p.vy=0;
+ });
+ g.ball.x=W/2;
+ g.ball.y=H/2;
+ g.ball.vx=g.ball.vy=0;
+ g.ball.owner=null;
+}
+
+function movePlayer(p,tx,ty,dt) {
+ const g=game;
+ let dx=tx-p.x,dy=ty-p.y;
+ let len=Math.hypot(dx,dy)||1;
+ dx/=len;dy/=len;
+
+ // پیشگیری از نزدیک شدن به بازیکنان دیگر
+ let ax=0,ay=0;
+
+ for(const other of g.players) {
+  if(other===p) continue;
+
+  const ox=p.x-other.x;
+  const oy=p.y-other.y;
+  const d=Math.hypot(ox,oy)||.01;
+
+  if(d<48) {
+   const force=(48-d)/48;
+   ax+=(ox/d)*force*2.4;
+   ay+=(oy/d)*force*2.4;
+  }
+ }
+
+ dx+=ax;
+ dy+=ay;
+ len=Math.hypot(dx,dy)||1;
+ dx/=len;dy/=len;
+
+ const blend=Math.min(1,dt*5);
+ p.vx+=(dx*p.speed-p.vx)*blend;
+ p.vy+=(dy*p.speed-p.vy)*blend;
+
+ p.x=clamp(p.x+p.vx*dt,30,W-30);
+ p.y=clamp(p.y+p.vy*dt,30,H-30);
+}
+
+function separatePlayers() {
+ const ps=game.players;
+
+ // فاصله‌گذاری متقارن و تکرارشونده
+ for(let pass=0;pass<5;pass++) {
+  for(let i=0;i<ps.length;i++) {
+   for(let j=i+1;j<ps.length;j++) {
+    const a=ps[i],b=ps[j];
+    let dx=b.x-a.x,dy=b.y-a.y;
+    let d=Math.hypot(dx,dy);
+
+    if(d<39) {
+     if(d<.01) {
+      dx=(i%2?1:-1);
+      dy=(j%2?1:-1);
+      d=Math.hypot(dx,dy);
+     }
+     dx/=d;dy/=d;
+     const push=(39-d)/2;
+     a.x-=dx*push;
+     a.y-=dy*push;
+     b.x+=dx*push;
+     b.y+=dy*push;
+    }
+   }
+  }
+ }
+
+ for(const p of ps) {
+  p.x=clamp(p.x,30,W-30);
+  p.y=clamp(p.y,30,H-30);
+ }
+}
+
+function kick(p,tx,ty,power) {
+ const b=game.ball;
+ const dx=tx-p.x,dy=ty-p.y;
+ const d=Math.hypot(dx,dy)||1;
+
+ b.owner=null;
+ b.x=p.x+p.facing*23;
+ b.y=p.y;
+ b.vx=dx/d*power;
+ b.vy=dy/d*power;
+ p.cooldown=1.1;
+}
+
+function updateAI(dt) {
+ const g=game,b=g.ball;
+
+ for(const team of [g.blue,g.red]) {
+  const enemy=team===g.blue?g.red:g.blue;
+  const dir=team===g.blue?1:-1;
+  const owner=b.owner;
+  const chaser=team.slice().sort((a,c)=>distance(a,b)-distance(c,b))[0];
+
+  for(const p of team) {
+   let tx,ty;
+
+   if(owner===p) {
+    // بازیکن صاحب توپ به سمت دروازه حرکت می‌کند
+    const goalX=dir===1?W-20:20;
+    const goalDist=Math.abs(goalX-p.x);
+    const pressure=enemy.some(e=>distance(e,p)<68);
+
+    p.facing=dir;
+    p.cooldown=Math.max(0,p.cooldown-dt);
+
+    if(p.cooldown<=0 && goalDist<205) {
+     kick(p,goalX,H/2,360);
+    } else if(p.cooldown<=0 && pressure) {
+     const mate=team
+      .filter(q=>q!==p)
+      .sort((a,c)=>distance(a,p)-distance(c,p))[0];
+
+     if(mate && Math.random()<dt*.8) {
+      kick(p,mate.x+dir*20,mate.y,260);
+     }
+    }
+
+    tx=clamp(p.x+dir*130,70,W-70);
+    ty=clamp(p.y+(H/2-p.y)*.25,65,H-65);
+
+   } else if(!owner && p===chaser) {
+    tx=b.x;
+    ty=b.y;
+
+   } else if(owner && owner.team!==p.team && p===chaser) {
+    tx=owner.x;
+    ty=owner.y;
+
+   } else {
+    // سه جایگاه متفاوت برای هر تیم
+    const lane=[-120,0,120][p.index];
+    const home=team===g.blue?205:695;
+
+    tx=home+dir*(p.index===2?30:0);
+    ty=H/2+lane;
+
+    if(owner && owner.team===p.team) {
+     tx=clamp(owner.x+dir*85,65,W-65);
+     ty=clamp(owner.y+lane*.65,65,H-65);
+    }
+   }
+
+   movePlayer(p,tx,ty,dt);
+  }
+ }
+
+ separatePlayers();
+}
+
+function updateBall(dt) {
+ const g=game,b=g.ball;
+
+ if(b.owner) {
+  b.x=b.owner.x+b.owner.facing*22;
+  b.y=b.owner.y;
+  return;
+ }
+
+ b.x+=b.vx*dt;
+ b.y+=b.vy*dt;
+
+ const friction=Math.pow(.986,dt*60);
+ b.vx*=friction;
+ b.vy*=friction;
+
+ if(b.y<22 || b.y>H-22) b.vy*=-.75;
+ b.y=clamp(b.y,22,H-22);
+
+ if(Math.hypot(b.vx,b.vy)<190) {
+  let nearest=null,best=23;
+
+  for(const p of g.players) {
+   const d=distance(p,b);
+   if(d<best) {
+    nearest=p;
+    best=d;
+   }
+  }
+
+  if(nearest) {
+   b.owner=nearest;
+   b.vx=b.vy=0;
+  }
+ }
+
+ if(b.x<8 || b.x>W-8) {
+  if(b.y>H/2-78 && b.y<H/2+78) {
+   goal(b.x>W/2?0:1);
+  } else {
+   b.x=clamp(b.x,12,W-12);
+   b.vx*=-.7;
+  }
+ }
+}
+
+function goal(team) {
+ const g=game;
+ if(g.pause>0 || g.ended) return;
+
+ g.score[team]++;
+ g.pause=1.5;
+ g.scorer=game.players.find(p=>p.team===team)?.card.name||"بازیکن";
+ $("fcScore").textContent=`${g.score[0]} - ${g.score[1]}`;
+ $("fcNotice").textContent=
+  `⚽ گل! ${team===0?"تیم آبی":"تیم قرمز"} گل زد!`;
+
+ resetPositions();
+}
+
+function drawField() {
+ const g=game,c=g.ctx;
+ c.clearRect(0,0,W,H);
+
+ // چمن راه‌راه
+ for(let i=0;i<10;i++) {
+  c.fillStyle=i%2?"#278346":"#31944c";
+  c.fillRect(i*90,0,90,H);
+ }
+
+ c.strokeStyle="#f5fff0";
+ c.lineWidth=4;
+
+ c.strokeRect(12,12,W-24,H-24);
+
+ c.beginPath();
+ c.moveTo(W/2,12);
+ c.lineTo(W/2,H-12);
+ c.stroke();
+
+ c.beginPath();
+ c.arc(W/2,H/2,75,0,Math.PI*2);
+ c.stroke();
+
+ c.strokeRect(12,H/2-105,115,210);
+ c.strokeRect(W-127,H/2-105,115,210);
+ c.strokeRect(12,H/2-55,38,110);
+ c.strokeRect(W-50,H/2-55,38,110);
+
+ // دروازه‌ها
+ c.fillStyle="#eaf4e9";
+ c.fillRect(0,H/2-78,12,156);
+ c.fillRect(W-12,H/2-78,12,156);
+
+ // بازیکنان
+ for(const p of g.players) {
+  const blue=p.team===0;
+  c.save();
+
+  // سایه
+  c.beginPath();
+  c.fillStyle="#0005";
+  c.ellipse(p.x,p.y+17,21,8,0,0,Math.PI*2);
+  c.fill();
+
+  // پایه بازیکن
+  c.beginPath();
+  c.fillStyle=blue?"#126de5":"#d83232";
+  c.arc(p.x,p.y,22,0,Math.PI*2);
+  c.fill();
+  c.strokeStyle=blue?"#9acbff":"#ffaaaa";
+  c.lineWidth=3;
+  c.stroke();
+
+  // بدن و سر کارتونی
+  c.beginPath();
+  c.fillStyle=blue?"#65b9ff":"#ff7979";
+  c.arc(p.x,p.y-2,14,0,Math.PI*2);
+  c.fill();
+
+  c.beginPath();
+  c.fillStyle="#f3c59d";
+  c.arc(p.x,p.y-10,9,0,Math.PI*2);
+  c.fill();
+
+  c.fillStyle="#17231c";
+  c.beginPath();
+  c.arc(p.x-3,p.y-11,1.4,0,Math.PI*2);
+  c.arc(p.x+3,p.y-11,1.4,0,Math.PI*2);
+  c.fill();
+
+  c.fillStyle="#fff";
+  c.font="bold 12px Tahoma";
+  c.textAlign="center";
+  c.fillText(String(p.index+1),p.x,p.y+5);
+
+  c.font="bold 12px Tahoma";
+  c.fillText(p.card.name.slice(0,13),p.x,p.y-30);
+
+  c.restore();
+ }
+
+ // توپ
+ c.beginPath();
+ c.fillStyle="#fff";
+ c.arc(g.ball.x,g.ball.y,9,0,Math.PI*2);
+ c.fill();
+ c.strokeStyle="#222";
+ c.lineWidth=2;
+ c.stroke();
+
+ c.fillStyle="#222";
+ c.beginPath();
+ c.arc(g.ball.x,g.ball.y,3,0,Math.PI*2);
+ c.fill();
+}
+
+function finish() {
+ const g=game;
+ if(g.ended) return;
+ g.ended=true;
+ stop();
+
+ const won=g.score[0]>g.score[1];
+ const tied=g.score[0]===g.score[1];
+
+ let message=won
+  ?"🏆 پیروزی! ۱۵ سکه جایزه گرفتی."
+  :tied
+  ?"🤝 مسابقه مساوی شد!"
+  :"🔴 این بار حریف برنده شد.";
+
+ if(won) {
+  coins+=15;
+  save();
+ }
+
+ $("fcNotice").innerHTML=`
+  <div style="font-size:22px;font-weight:900">${message}</div>
+  <p>نتیجه نهایی: ${g.score[0]} - ${g.score[1]}</p>
+  <button id="fcAgain">مسابقه دوباره</button>
+  <button id="fcHome" style="background:#b83d3d;color:white">بازگشت به منو</button>`;
+
+ $("fcAgain").onclick=renderMatchSetup;
+ $("fcHome").onclick=leaveHome;
+}
+
+function loop(now) {
+ if(!running || !game) return;
+
+ const dt=Math.min(.04,(now-lastTime)/1000);
+ lastTime=now;
+
+ if(game.pause>0) {
+  game.pause-=dt;
+ } else {
+  game.time-=dt;
+  updateAI(dt);
+  updateBall(dt);
+ }
+
+ const elapsed=90-game.time;
+ const sec=Math.max(0,Math.ceil(game.time));
+
+ $("fcTimer").textContent=
+  `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+
+ drawField();
+
+ if(game.time<=0) {
+  finish();
+  return;
+ }
+
+ frame=requestAnimationFrame(loop);
+}
+
+// اتصال به دکمه‌ها و توابع واقعی فوتبال‌چی
+window.renderMatchSetup=renderMatchSetup;
+window.playMiniMatch=()=>{
+ if(!game || !running) {
+  const picks=[...document.querySelectorAll(".matchPick:checked")];
+  if(picks.length===3) {
+   startGame(picks.map(x=>collection[Number(x.value)]));
+  } else {
+   renderMatchSetup();
+  }
+ }
+};
+
+renderMatchSetup();
+
+})();
+</script>
+</body></html>
