@@ -1,239 +1,395 @@
-<!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071b16"><title>فوتبال‌چی | دنیای فوتبال</title>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
-:root{--bg:#071b16;--panel:#102b23;--panel2:#17382d;--lime:#b7f36b;--gold:#ffd166;--muted:#a9c2b6;--white:#f5fff8}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#174331 0,#071b16 55%);color:var(--white);font-family:Vazirmatn,Tahoma,sans-serif;min-height:100vh}
-header{position:sticky;top:0;z-index:5;background:#071b16eF;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff18;padding:12px max(16px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:10px}
-.logo{font-weight:900;font-size:20px;color:var(--lime)}.coins{background:#3b3218;border:1px solid #8d762f;border-radius:30px;padding:7px 13px;color:var(--gold);font-weight:800}
-main{max-width:1100px;margin:auto;padding:22px 16px 70px}.hero{border-radius:26px;padding:28px;background:linear-gradient(115deg,#123d2d,#0c211b 65%,#254a2a);border:1px solid #ffffff1b;position:relative;overflow:hidden}
-.hero:after{content:"⚽";position:absolute;left:25px;bottom:-32px;font-size:150px;opacity:.12}.eyebrow{color:var(--lime);font-weight:800}.hero h1{font-size:clamp(28px,5vw,46px);margin:8px 0}.hero p{color:#d0e5d8;max-width:650px;line-height:2;margin:0}
-.section-title{margin:28px 0 14px;font-size:21px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
-.tile,.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid #ffffff17;border-radius:19px;padding:18px;text-align:right;color:var(--white)}
-.tile{cursor:pointer;transition:.18s;min-height:145px}.tile:hover{transform:translateY(-3px);border-color:#b7f36b88}.tile .emoji{font-size:30px}.tile h3{margin:8px 0 4px}.tile p,.muted{color:var(--muted);font-size:13px;line-height:1.8;margin:0}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 15px;font-weight:800;background:var(--lime);color:#102318}button.secondary{background:#28483b;color:white;border:1px solid #ffffff22}button.gold{background:var(--gold);color:#35280a}button:disabled{opacity:.45;cursor:not-allowed}
-.page{display:none}.page.active{display:block}.back{margin-bottom:15px}.panel{padding:20px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.progress{height:8px;background:#ffffff18;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--lime);width:0}
-.question{font-size:23px;font-weight:900;margin:18px 0}.answer{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.answer input{flex:1;min-width:180px;background:#071b16;border:1px solid #527568;color:white;border-radius:12px;padding:12px;font:inherit}
-.hint{background:#2b3a20;border:1px solid #6b7735;padding:12px;border-radius:12px;color:#f6e6a6;margin:8px 0}
-.article{line-height:2;color:#e0eee6}.article h3{color:var(--lime)}.article li{margin:6px 0}.tag{display:inline-block;background:#244637;color:var(--lime);padding:4px 9px;border-radius:30px;font-size:12px;margin:3px}
-.media{height:155px;border-radius:16px;background:linear-gradient(135deg,#315e3d,#10291f 55%,#8a7732);display:flex;align-items:center;justify-content:center;font-size:62px;margin-bottom:12px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.smallcard{background:#0b211a;border:1px solid #ffffff16;padding:14px;border-radius:15px}
-a{color:var(--lime)}footer{text-align:center;color:#78998a;font-size:12px;margin-top:36px}
-@media(max-width:560px){header{padding:10px 14px}.hero{padding:22px}.question{font-size:19px}}
 
-.shake{animation:shake .35s}.pop{animation:pop .55s}.reward{position:fixed;inset:0;display:none;place-items:center;background:#0009;z-index:20}.reward.show{display:grid}.rewardbox{background:linear-gradient(145deg,#244a30,#102b23);border:2px solid var(--gold);border-radius:24px;padding:28px;text-align:center;animation:pop .55s;box-shadow:0 0 50px #ffd16655}.rewardbox strong{font-size:32px;color:var(--gold)}
-@keyframes shake{25%,75%{transform:translateX(7px)}50%{transform:translateX(-7px)}}@keyframes pop{0%{transform:scale(.65);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
-.cardface{background:linear-gradient(145deg,#263e2b,#101e19);border:2px solid #d4b34b;border-radius:18px;padding:18px;text-align:center;min-height:180px;display:grid;place-items:center}.cardback{font-size:48px;cursor:pointer}.battlehand{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.battlecard{background:#203d30;border:1px solid #b7f36b88;border-radius:14px;padding:12px;color:white;min-height:110px}.battlecard:disabled{opacity:.4}.battlecard b{display:block;color:var(--gold);font-size:20px}.codebox{filter:blur(5px);user-select:none}.codebox.revealed{filter:none;user-select:text}
-</style></head>
-<body>
-<header><div class="logo">⚽ فوتبال‌چی ۵</div><button class="secondary" style="margin-right:auto" onclick="openHelp()" aria-label="راهنما">؟ راهنما</button><div class="coins">🪙 <span id="coinCount">100</span> سکه</div></header>
-<div id="loginGate" style="position:fixed;inset:0;z-index:50;background:#06150fee;display:grid;place-items:center;padding:18px"><div class="panel" style="width:min(430px,100%)"><div class="row"><h2>⚽ FOOTBALLCHI</h2><div><button class="secondary" onclick="setLang('fa')">فارسی</button> <button class="secondary" onclick="setLang('en')">English</button></div></div><h3 id="loginTitle">ساخت حساب کاربری / ورود</h3><input id="displayName" placeholder="اسم نمایشی" style="width:100%;padding:12px;margin:6px 0;border-radius:10px"><input id="userName" placeholder="نام کاربری" style="width:100%;padding:12px;margin:6px 0;border-radius:10px"><input id="userPass" type="password" placeholder="رمز عبور" style="width:100%;padding:12px;margin:6px 0;border-radius:10px"><label style="display:block;margin:10px 0"><input id="rememberMe" type="checkbox" checked> مرا به خاطر بسپار / Remember me</label><button onclick="accountEnter()" id="enterBtn">ساخت حساب / ورود</button><p id="loginMsg" class="muted">حساب این نسخه فقط روی همین مرورگر ذخیره می‌شود؛ هنوز حساب آنلاین و امنِ سروری نیست.</p></div></div>
-<main>
-<section id="home" class="page active">
-<div class="hero"><div class="eyebrow">FOOTBALLCHI • نسخه وب ۲.۰</div><h1>به دنیای فوتبال خوش اومدی! 🏆</h1><p>حدس بزن، کشف کن، بخون و دانش فوتبالی‌ات رو بالا ببر. از زندگی ستاره‌ها تا تاریخ باشگاه‌ها و چالش‌های کریر مود، همه‌چیز اینجاست.</p></div>
-<h2 class="section-title">از کجا شروع کنیم؟</h2>
-<div class="grid">
-<button class="tile" onclick="show('quiz')"><div class="emoji">🧩</div><h3>حدس فوتبالیست‌ها</h3><p>۶۰ مرحله، راهنمای ۲۰ سکه‌ای و جایزه جواب درست</p></button>
-<button class="tile" onclick="show('facts')"><div class="emoji">🤯</div><h3>دانستنی‌های عجیب فوتبال</h3><p>رکوردها، قوانین و اتفاق‌های فراموش‌نشدنی</p></button>
-<button class="tile" onclick="show('players')"><div class="emoji">🌟</div><h3>زندگی‌نامه ستاره‌ها</h3><p>از شروع مسیر تا رسیدن به قله فوتبال</p></button>
-<button class="tile" onclick="show('clubs')"><div class="emoji">🏟️</div><h3>تاریخچه باشگاه‌ها</h3><p>داستان شکل‌گیری و روزهای اوج تیم‌ها</p></button>
-<button class="tile" onclick="show('leagues')"><div class="emoji">🏴</div><h3>لیگ برتر انگلیس</h3><p>ساختار لیگ، صعود و سقوط و تیم‌های بزرگ</p></button>
-<button class="tile" onclick="show('career')"><div class="emoji">🎮</div><h3>چالش‌های کریر مود</h3><p>ماموریت‌های مدیریتی برای مربی‌های باهوش</p></button>
-<button class="tile" onclick="show('media')"><div class="emoji">🎬</div><h3>گالری و ویدیوهای فوتبالی</h3><p>تماشای کلیپ‌ها و دیدن تصاویر فوتبال</p></button>
-<button class="tile" onclick="show('battle')"><div class="emoji">🃏</div><h3>نبرد کارت‌ها با بات</h3><p>کارت انتخاب کن، گل بزن و کارت جمع کن!</p></button>
-<button class="tile" onclick="show('match');renderMatchSetup()"><div class="emoji">🏟️</div><h3>مسابقه تاکتیکی ۳ به ۳</h3><p>از کارت‌های خودت تیم بساز، آرایش انتخاب کن و بازی کن!</p></button>
-<button class="tile" onclick="show('collection');renderCollection()"><div class="emoji">🎴</div><h3>کلکسیون کارت‌ها</h3><p>کد کارت را وارد کن و کارتت را اضافه کن</p></button>
-<button class="tile" onclick="show('market');renderSell()"><div class="emoji">💰</div><h3>فروش کارت‌ها</h3><p>کارت‌های کلکسیونت را به سکه تبدیل کن</p></button>
-<button class="tile" onclick="show('shop');renderShop()"><div class="emoji">🛒</div><h3>فروشگاه کارت‌ها</h3><p>با سکه کارت بازیکن بخر</p></button>
-</div><footer>فوتبال‌چی؛ بازی کن، یاد بگیر، مربی شو.</footer>
-</section>
-<section id="quiz" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت به منو</button><div class="panel">
-<div class="row"><b>🧩 حدس فوتبالیست</b><span id="levelLabel">مرحله ۱ از ۶۰</span></div><div class="progress"><span id="bar"></span></div>
-<div class="media" id="playerEmoji">⚽</div><div class="muted" id="clue">سرنخ‌های بازیکن رو بخون و اسمش رو حدس بزن.</div><div class="question" id="qtext"></div>
-<div class="answer"><input id="guess" placeholder="اسم فوتبالیست را بنویس..." autocomplete="off"><button onclick="check()">بررسی جواب</button></div>
-<div class="row" style="margin-top:14px"><button class="secondary" onclick="hint()">💡 راهنما (۲۰ سکه)</button><button class="secondary" onclick="next()" id="nextBtn" disabled>مرحله بعد ←</button></div><div id="hints"></div><p class="muted" id="feedback" aria-live="polite"></p></div></section>
-<section id="match" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت به منو</button>
-<h2>🏟️ مسابقه تاکتیکی ۳ به ۳</h2>
-<div class="panel">
-<p class="muted">سه کارت از کلکسیونت انتخاب کن. اگر هنوز سه کارت نداری، اول از فروشگاه کارت بخر یا با کد به کلکسیون اضافه کن.</p>
-<div id="matchSetup"></div>
-<div class="row" style="margin-top:12px"><label>آرایش تیم <select id="formation" style="padding:10px;border-radius:10px;background:#102b23;color:white"><option value="1-1-1">۱-۱-۱ متعادل</option><option value="2-1">۲-۱ دفاعی</option><option value="1-2">۱-۲ هجومی</option></select></label>
-<label>تاکتیک <select id="tactic" style="padding:10px;border-radius:10px;background:#102b23;color:white"><option value="balanced">متعادل</option><option value="attack">فشار هجومی</option><option value="defend">دفاع فشرده</option><option value="counter">ضدحمله</option></select></label></div>
-<button style="margin-top:14px" onclick="playMiniMatch()">شروع مسابقه</button>
-<div id="matchPitch" style="display:none;margin-top:16px">
-<div class="panel" style="background:linear-gradient(90deg,#17683c,#1b7542);border:2px solid #9bd78a;text-align:center">
-<div style="display:flex;justify-content:space-around;font-weight:900"><span>🔵 تیم تو</span><span>🔴 حریف</span></div>
-<div style="font-size:13px;margin:8px">━━━━━━━━━━━━━━━━━━━━</div>
-<div id="pitchLineup" style="font-size:14px;line-height:2"></div>
-<div style="font-size:26px;margin:6px">⚽</div>
-<div id="matchScore" style="font-size:26px;font-weight:900">۰ - ۰</div>
-<div id="matchCommentary" class="muted" style="color:#eaffea;margin:8px"></div>
-</div></div></div></section>
-<section id="facts" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت به منو</button><h2>🤯 دانستنی‌های جالب فوتبال</h2><div class="cards" id="factCards"></div></section>
-<section id="players" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت به منو</button><h2>🌟 زندگی‌نامه ستاره‌ها</h2><div class="cards" id="playerCards"></div></section>
-<section id="clubs" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت به منو</button><h2>🏟️ داستان باشگاه‌ها</h2><div class="cards" id="clubCards"></div></section>
-<section id="leagues" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت به منو</button><div class="panel article"><h2>🏴 لیگ برتر انگلیس چطور کار می‌کند؟</h2><p>پریمیرلیگ بالاترین سطح فوتبال باشگاهی مردان در انگلستان است. این لیگ در سال ۱۹۹۲ با ساختاری تازه آغاز شد و ۲۰ تیم در آن رقابت می‌کنند.</p><h3>صعود و سقوط</h3><p>در پایان فصل، سه تیم پایین جدول به چمپیونشیپ می‌روند و سه تیم از چمپیونشیپ به لیگ برتر می‌آیند؛ دو تیم به‌طور مستقیم و یک تیم از مسیر پلی‌آف.</p><h3>تیم‌های پرافتخار و شناخته‌شده</h3><p>منچستریونایتد، لیورپول، آرسنال، چلسی و منچسترسیتی از باشگاه‌های مطرح این رقابت‌اند. قهرمانی‌های تاریخی و رقابت‌های بزرگ، لیگ را محبوب کرده‌اند.</p><h3>سیستم امتیازدهی</h3><ul><li>برد: ۳ امتیاز</li><li>مساوی: ۱ امتیاز</li><li>باخت: صفر امتیاز</li></ul><p class="muted">نکته: تعداد تیم‌ها و قوانین ممکن است در آینده تغییر کنند؛ این توضیح، ساختار شناخته‌شده لیگ را بیان می‌کند.</p></div></section>
-<section id="career" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت به منو</button><h2>🎮 چالش‌های کریر مود</h2><div class="cards" id="careerCards"></div></section>
-<section id="media" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت به منو</button><h2>🎬 گالری و ویدیوهای فوتبالی</h2><div class="media">🏆⚽🏟️</div><p class="muted">برای اینکه نسخه سبک و سریع بماند، ویدیوها از یوتیوب باز می‌شوند و داخل فایل ذخیره نمی‌شوند.</p><div class="cards"><div class="smallcard"><h3>لحظه‌های تاریخی فوتبال</h3><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=classic+football+moments">تماشای ویدیوها در یوتیوب ↗</a></div><div class="smallcard"><h3>مهارت‌های برتر بازیکنان</h3><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=best+football+skills">دیدن کلیپ مهارت‌ها ↗</a></div><div class="smallcard"><h3>مستندهای باشگاه‌ها</h3><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=football+club+documentary">پیدا کردن مستندها ↗</a></div><div class="smallcard"><h3>عکس‌های استادیوم‌ها</h3><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/Category:Association_football_stadiums">گالری عکس‌ها ↗</a></div></div></section>
-<section id="battle" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت</button><div class="panel"><h2>🃏 نبرد پنج‌راندی با بات</h2><p class="muted">در هر راند یکی از سه کارتت را انتخاب کن. هر راند مهارت متفاوتی دارد؛ برنده مسابقه پس از پنج راند کد یک بازیکن تصادفی می‌گیرد.</p><div class="row"><b id="battleScore">تو ۰ - ۰ بات</b><span id="battleStatus">راند ۱ از ۵</span></div><div class="progress"><span id="roundBar" style="width:0%"></span></div><div class="hint" id="roundChallenge">⚡ راند سرعت</div><div class="battlehand" id="battleHand"></div><div id="battleResult" class="hint">یکی از کارت‌ها را انتخاب کن.</div><button class="secondary" id="nextRoundBtn" onclick="nextRound()" disabled>راند بعدی ←</button></div></section>
-<section id="collection" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت</button><h2>🎴 کلکسیون من</h2><div class="panel"><h3>➕ اضافه کردن کارت</h3><p class="muted">کدی را که بعد از برد کامل مسابقه گرفتی اینجا وارد کن.</p><div class="answer"><input id="cardCodeInput" placeholder="مثلاً FC4-03-A7K9Q2" autocomplete="off"><button onclick="addCardByCode()">اضافه کردن کارت</button></div><p id="codeFeedback" class="muted"></p></div><div class="cards" id="collectionCards"></div></section>
-<section id="shop" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت</button><h2>🛒 فروشگاه کارت</h2><p class="muted">خرید، کد کارت را به تو می‌دهد؛ برای ثبت آن باید کد را در کلکسیون وارد کنی.</p><div class="cards" id="shopCards"></div></section>
-<section id="market" class="page"><button class="secondary back" onclick="show('home')">→ بازگشت</button><h2>🏷️ فروش کارت‌ها</h2><p class="muted">کارت را مستقیم به فروشگاه بازی بفروش و سکه بگیر. کارت از کلکسیونت حذف می‌شود.</p><div class="cards" id="sellCards"></div></section>
-</main>
-<div class="reward" id="reward"><div class="rewardbox"><div style="font-size:44px">🎁⚽</div><strong id="rewardTitle">جایزه مسابقه!</strong><p id="rewardText">کد کارتت آماده است.</p><p><b id="rewardCode" style="letter-spacing:2px"></b></p><button class="secondary" onclick="copyRewardCode()">کپی کد</button> <button onclick="closeReward()">ادامه</button></div></div><div class="reward" id="helpModal"><div class="rewardbox"><strong>❔ راهنمای فوتبال‌چی</strong><p style="line-height:2;text-align:right">۱. وارد نبرد کارت‌ها شو و پنج راند را بازی کن.<br>۲. در هر راند یک کارت و مهارت آن راند را انتخاب کن.<br>۳. اگر مجموع بردهای تو بیشتر باشد، کد جایزه می‌گیری.<br>۴. به کلکسیون برو، کد را در کادر «اضافه کردن کارت» وارد کن و دکمه را بزن.<br>۵. فروشگاه هم کد می‌دهد؛ خرید به‌تنهایی کارت را وارد کلکسیون نمی‌کند.</p><button onclick="closeHelp()">فهمیدم</button></div></div>
-<script>
-const questions=[
-["کریستیانو رونالدو","پرتغال","در منچستریونایتد، رئال مادرید و یوونتوس بازی کرده","لقب مشهورش CR7 است"],
-["لیونل مسی","آرژانتین","سال‌های زیادی در بارسلونا بازی کرد","قهرمان جام جهانی ۲۰۲۲ شد"],
-["کیلیان امباپه","فرانسه","با پاری‌سن‌ژرمن به شهرت رسید","قهرمان جام جهانی ۲۰۱۸ است"],
-["ارلینگ هالند","نروژ","مهاجم گلزن منچسترسیتی","پدرش هم فوتبالیست حرفه‌ای بود"],
-["نیمار","برزیل","در بارسلونا و پاری‌سن‌ژرمن بازی کرده","با تکنیک و دریبل‌هایش شناخته می‌شود"],
-["محمد صلاح","مصر","ستاره لیورپول","لقبش پادشاه مصری است"],
-["لوکا مودریچ","کرواسی","هافبک رئال مادرید","برنده توپ طلای ۲۰۱۸"],
-["زین‌الدین زیدان","فرانسه","اسطوره یوونتوس و رئال مادرید","سرمربی سه قهرمانی پیاپی لیگ قهرمانان شد"],
-["آندرس اینیستا","اسپانیا","هافبک افسانه‌ای بارسلونا","گل قهرمانی اسپانیا در فینال جام جهانی ۲۰۱۰ را زد"],
-["رونالدینیو","برزیل","ستاره بارسلونا و میلان","لبخند و دریبل‌های جادویی داشت"],
-["وین رونی","انگلستان","اسطوره منچستریونایتد","از بهترین گلزنان تاریخ یونایتد"],
-["دیوید بکام","انگلستان","به ضربات آزاد دقیق معروف بود","برای منچستریونایتد و رئال بازی کرد"],
-["سرخیو راموس","اسپانیا","مدافع پرافتخار رئال مادرید","در فینال ۲۰۱۴ گل مهمی زد"],
-["کریم بنزما","فرانسه","سال‌ها مهاجم رئال مادرید بود","برنده توپ طلای ۲۰۲۲"],
-["تیری آنری","فرانسه","اسطوره آرسنال","در لیگ برتر انگلیس بسیار درخشان بود"],
-["دیدیه دروگبا","ساحل عاج","مهاجم مشهور چلسی","در فینال لیگ قهرمانان ۲۰۱۲ گل زد"],
-["فرانچسکو توتی","ایتالیا","تقریباً تمام دوران حرفه‌ای‌اش در رم بود","لقبش شاهزاده رم است"],
-["جان‌لوئیجی بوفون","ایتالیا","دروازه‌بان افسانه‌ای یوونتوس","قهرمان جام جهانی ۲۰۰۶"],
-["ژاوی","اسپانیا","هافبک بازی‌ساز بارسلونا","به پاس‌های دقیق معروف بود"],
-["پله","برزیل","اسطوره فوتبال جهان","سه بار قهرمان جام جهانی شد"],
-["دیگو مارادونا","آرژانتین","در ناپولی اسطوره شد","قهرمان جام جهانی ۱۹۸۶"],
-["رابرت لواندوفسکی","لهستان","مهاجم بارسلونا و بایرن","به گلزنی منظم معروف است"],
-["کوین دی‌بروینه","بلژیک","هافبک منچسترسیتی","پاس‌های عمقی فوق‌العاده‌ای دارد"],
-["هری کین","انگلستان","مهاجم تیم ملی انگلیس","سال‌ها برای تاتنهام بازی کرد"],
-["وینسنت کمپانی","بلژیک","کاپیتان سابق منچسترسیتی","مدافع و رهبر خط دفاع بود"],
-["فیل فودن","انگلستان","محصول آکادمی منچسترسیتی","لقبش Stockport Iniesta است"],
-["سادیو مانه","سنگال","در لیورپول قهرمان اروپا شد","با سنگال قهرمان جام ملت‌های آفریقا شد"],
-["آلیسون بکر","برزیل","دروازه‌بان لیورپول","پیش از آن در رم بازی می‌کرد"],
-["ویرژیل فن‌دایک","هلند","مدافع لیورپول","به قدرت و بازی‌خوانی معروف است"],
-["سون هیونگ مین","کره جنوبی","ستاره تاتنهام","یکی از چهره‌های بزرگ فوتبال آسیاست"],
-["فرانک لمپارد","انگلستان","هافبک گلزن چلسی","در تاریخ چلسی جایگاه ویژه‌ای دارد"],
-["استیون جرارد","انگلستان","کاپیتان افسانه‌ای لیورپول","در فینال استانبول ۲۰۰۵ قهرمان شد"],
-["پل اسکولز","انگلستان","هافبک منچستریونایتد","به پاس و شوت از راه دور معروف بود"],
-["روی کین","ایرلند","کاپیتان سابق منچستریونایتد","به جنگندگی مشهور بود"],
-["کاکا","برزیل","در میلان درخشید","برنده توپ طلای ۲۰۰۷"],
-["رودری","اسپانیا","هافبک منچسترسیتی","برنده توپ طلای ۲۰۲۴"],
-["جود بلینگام","انگلستان","در دورتموند و رئال بازی کرده","هافبک جوان و گلزن است"],
-["وینیسیوس جونیور","برزیل","ستاره رئال مادرید","با سرعت و دریبل شناخته می‌شود"],
-["لامین یامال","اسپانیا","محصول آکادمی بارسلونا","در سن کم به تیم ملی بزرگسالان رسید"],
-["پائولو مالدینی","ایتالیا","اسطوره دفاعی میلان","سال‌ها کاپیتان روسونری بود"],
-["آندره‌آ پیرلو","ایتالیا","هافبک خلاق ایتالیا","به پاس‌های بلند و آرامش معروف بود"],
-["فرناندو تورس","اسپانیا","در لیورپول و چلسی بازی کرد","لقبش ال‌نینو بود"],
-["ژاوی سیمونز","هلند","در آکادمی بارسلونا رشد کرد","هافبک هجومی تکنیکی است"],
-["جورج بست","ایرلند شمالی","اسطوره منچستریونایتد","از ستاره‌های بزرگ دهه ۱۹۶۰ بود"],
-["رائول","اسپانیا","مهاجم افسانه‌ای رئال مادرید","شماره ۷ مشهور رئال بود"],
-["فرانک ریبری","فرانسه","در بایرن مونیخ درخشید","همراه روبن زوج معروفی ساخت"],
-["آرین روبن","هلند","در چلسی، رئال و بایرن بازی کرد","به حرکت از راست و شوت چپ معروف بود"],
-["ادینسون کاوانی","اروگوئه","در پاری‌سن‌ژرمن گل‌های زیادی زد","مهاجم جنگنده‌ای بود"],
-["گرت بیل","ولز","در تاتنهام و رئال مادرید بازی کرد","در فینال جام حذفی ۲۰۱۴ گل انفرادی مشهوری زد"],
-["فابیو کاناوارو","ایتالیا","مدافع میانی و کاپیتان تیم ملی ایتالیا بود","توپ طلای ۲۰۰۶ را برد"],
-["کلارنس سیدورف","هلند","با چند باشگاه مختلف قهرمان اروپا شد","یکی از هافبک‌های پرافتخار لیگ قهرمانان است"],
-["دنی آلوز","برزیل","مدافع راست تکنیکی بارسلونا بود","با پاس‌کاری و حضور هجومی شناخته می‌شد"],
-["کافو","برزیل","کاپیتان قهرمان جام جهانی ۲۰۰۲ بود","در پست دفاع راست بازی می‌کرد"],
-["فرناندو ردوندو","آرژانتین","هافبک دفاعی رئال مادرید و میلان بود","به کنترل توپ و پاس‌های ظریف معروف بود"],
-["مایکل اوون","انگلستان","مهاجم سرعتی لیورپول بود","برنده توپ طلای ۲۰۰۱ شد"],
-["رود فان نیستلروی","هلند","در منچستریونایتد گل‌های زیادی زد","مهاجم نوک و تمام‌کننده‌ای برجسته بود"],
-["پاتریک ویرا","فرانسه","کاپیتان آرسنال در دوران شکست‌ناپذیرها بود","هافبک دفاعی قدرتمند و رهبر تیم بود"],
-["یاپ استام","هلند","مدافع منچستریونایتد و میلان بود","به قدرت بدنی و بازی‌خوانی معروف بود"],
-["دیوید ویا","اسپانیا","مهاجم تیم ملی اسپانیا بود","در قهرمانی جام جهانی ۲۰۱۰ نقش مهمی داشت"]
-];
-let level=0;
-if(!localStorage.fcVersion){localStorage.fcCoins='50';localStorage.fcDone='[]';localStorage.fcVersion='5'}
-let coins=Number(localStorage.fcCoins||50),done=JSON.parse(localStorage.fcDone||"[]"),usedHints=[];
-let collection=JSON.parse(localStorage.fcCollection||'[]'),wins=0,losses=0;
-const $=id=>document.getElementById(id);
-function save(){localStorage.fcCoins=coins;localStorage.fcDone=JSON.stringify(done);$("coinCount").textContent=coins}
-function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');if(id==='quiz')renderQ()}
-function renderQ(){if(level>=60)level=59;let q=questions[level];$("levelLabel").textContent=`مرحله ${level+1} از ۶۰`;$("bar").style.width=((level+1)/60*100)+"%";$("qtext").textContent=`این بازیکن کیست؟`; $("clue").textContent=`ملیت: ${q[1]} | ${q[2]}`;$("playerEmoji").textContent="⚽";$("hints").innerHTML="";$("feedback").textContent="";$("guess").value="";$("nextBtn").disabled=!done.includes(level)}
-function check(){let answer=$("guess").value.trim().toLowerCase();if(!answer)return;let target=questions[level][0].toLowerCase();if(answer===target||target.includes(answer)&&answer.length>4){if(!done.includes(level)){done.push(level);coins+=10;save();playTone(880);$("reward").classList.add('show')}$("feedback").textContent="آفرین! جواب درست بود؛ ۱۰ سکه گرفتی 🏆";$("nextBtn").disabled=false;setTimeout(()=>{if(level<59){level++;renderQ()}else $("feedback").textContent="تبریک! هر ۶۰ مرحله را تمام کردی! 🎉"},1300)}else{$("feedback").textContent="❌ جواب اشتباهه! دوباره امتحان کن.";$("feedback").classList.remove('shake');void $("feedback").offsetWidth;$("feedback").classList.add('shake');playTone(180)}}
-function playTone(freq){try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.connect(g);g.connect(c.destination);g.gain.value=.07;o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.22);o.stop(c.currentTime+.23)}catch(e){}}
-function closeReward(){$("reward").classList.remove('show')}
-function hint(){if(usedHints.includes(level)){ $("hints").innerHTML+='<div class="hint">راهنمای این مرحله را قبلاً گرفتی.</div>';return}if(coins<20){$("hints").innerHTML='<div class="hint">سکه کافی نداری! با جواب درست ۱۰ سکه بگیر.</div>';return}coins-=20;usedHints.push(level);save();$("hints").innerHTML=`<div class="hint">💡 راهنما: ${questions[level][3]}</div>`}
-function next(){if(!done.includes(level))return;if(level<59){level++;renderQ()}else $("feedback").textContent="تبریک! هر ۶۰ مرحله را دیدی! 🎉"}
-$("guess").addEventListener("keydown",e=>{if(e.key==="Enter")check()});
-function cards(id,data){$(id).innerHTML=data.map(x=>`<article class="smallcard"><div style="font-size:28px">${x[0]}</div><h3>${x[1]}</h3><p class="article">${x[2]}</p></article>`).join("")}
-cards("factCards",[["🌍","جام جهانی","جام جهانی مردان هر چهار سال یک‌بار برگزار می‌شود؛ نخستین دوره در سال ۱۹۳۰ در اروگوئه بود."],["🟨","کارت زرد و قرمز","این ایده در جام جهانی ۱۹۷۰ به‌کار گرفته شد تا تصمیم داور برای همه روشن‌تر باشد."],["⏱️","وقت اضافه","داور زمان تلف‌شده را برای جبران توقف‌های بازی محاسبه می‌کند."],["🥅","ضربه پنالتی","نقطه پنالتی ۱۱ متر با خط دروازه فاصله دارد."],["🏆","سه قهرمانی پله","پله تنها بازیکنی است که به‌عنوان بازیکن سه بار قهرمان جام جهانی مردان شده است."],["🧤","دروازه‌بان","دروازه‌بان تنها بازیکنی است که در جریان بازی می‌تواند در محدوده جریمه خود از دست استفاده کند."]]);
-cards("playerCards",[["🇵🇹","کریستیانو رونالدو","از مادیرا به فوتبال حرفه‌ای رسید؛ در منچستریونایتد به شهرت جهانی رسید و در رئال مادرید به رکوردهای گلزنی بزرگی دست یافت."],["🇦🇷","لیونل مسی","در نوجوانی به آکادمی بارسلونا پیوست؛ با تکنیک و بازی‌سازی‌اش به یکی از پرافتخارترین بازیکنان تاریخ تبدیل شد و با آرژانتین قهرمان جام جهانی شد."],["🇧🇷","رونالدینیو","با فوتبال خیابانی و تکنیک چشم‌نواز شناخته شد؛ در بارسلونا به اوج رسید و توپ طلای ۲۰۰۵ را برد."],["🇫🇷","تیری آنری","پس از تجربه در چند لیگ، در آرسنال به ستاره‌ای بزرگ تبدیل شد و با سرعت و تمام‌کنندگی‌اش شناخته شد."]]);
-cards("clubCards",[["🔴","لیورپول","باشگاه در سال ۱۸۹۲ شکل گرفت. دوران‌های درخشان داخلی و اروپایی، آنفیلد و سرود مشهور هواداران بخشی از هویت این تیم‌اند."],["⚪","رئال مادرید","در ۱۹۰۲ تأسیس شد و با تاریخ پرافتخار اروپایی، ستاره‌های بزرگ و ورزشگاه سانتیاگو برنابئو شناخته می‌شود."],["🔵","چلسی","در ۱۹۰۵ تأسیس شد. در قرن بیست‌ویکم با موفقیت‌های داخلی و اروپایی به یکی از قدرت‌های فوتبال انگلیس تبدیل شد."],["🔴","منچستریونایتد","ریشه‌های باشگاه به ۱۸۷۸ برمی‌گردد. دوران سر الکس فرگوسن یکی از دوره‌های طلایی تاریخ باشگاه بود."]]);
-cards("careerCards",[["🧠","چالش آکادمی","با یک باشگاه متوسط شروع کن؛ در هر فصل حداقل دو بازیکن آکادمی را به تیم اصلی برسان."],["💸","چالش بدون ولخرجی","در پنجره اول هیچ بازیکنی بالاتر از ۱۰ میلیون نخر و با فروش هوشمندانه تیم را تقویت کن."],["🏚️","بازسازی غول قدیمی","یک باشگاه پرافتخار اما دور از روزهای اوج انتخاب کن و طی چهار فصل به رقابت‌های اروپایی برگردان."],["🌱","فقط جوان‌ها","فقط بازیکنان ۲۳ ساله یا کمتر جذب کن؛ هدف نهایی قهرمانی لیگ است."],["🛡️","دیوار دفاعی","در یک فصل، بهترین خط دفاع لیگ شو؛ تاکتیک و تمرین دفاعی را جدی بگیر."]]);
+/* ===== FOOTBALLCHI UPDATE ===== */
 
-const playerCards=[{"name": "کریستیانو رونالدو", "country": "پرتغال", "position": "مهاجم", "emoji": "🐐", "power": 99, "price": 50, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano_Ronaldo_2018_(cropped).jpg"}, {"name": "لیونل مسی", "country": "آرژانتین", "position": "مهاجم", "emoji": "✨", "power": 99, "price": 50, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Lionel_Messi_20180626.jpg"}, {"name": "کیلیان امباپه", "country": "فرانسه", "position": "مهاجم", "emoji": "⚡", "power": 97, "price": 45, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Kylian_Mbappé_2019.jpg"}, {"name": "ارلینگ هالند", "country": "نروژ", "position": "مهاجم", "emoji": "🎯", "power": 96, "price": 45, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Erling_Haaland_2023.jpg"}, {"name": "محمد صلاح", "country": "مصر", "position": "مهاجم", "emoji": "👑", "power": 94, "price": 40, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Mohamed_Salah_2018.jpg"}, {"name": "وینیسیوس جونیور", "country": "برزیل", "position": "وینگر", "emoji": "🔥", "power": 94, "price": 40, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Vinícius_Júnior_2022.jpg"}, {"name": "لوکا مودریچ", "country": "کرواسی", "position": "هافبک", "emoji": "🪄", "power": 93, "price": 38, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Luka_Modrić_2018.jpg"}, {"name": "رونالدینیو", "country": "برزیل", "position": "هافبک هجومی", "emoji": "😁", "power": 97, "price": 48, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Ronaldinho_2019.jpg"}, {"name": "نیمار", "country": "برزیل", "position": "مهاجم", "emoji": "🎩", "power": 95, "price": 42, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Neymar_2018.jpg"}, {"name": "جود بلینگام", "country": "انگلستان", "position": "هافبک", "emoji": "⭐", "power": 94, "price": 40, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Jude_Bellingham_2023.jpg"}, {"name": "هری کین", "country": "انگلستان", "position": "مهاجم", "emoji": "🎯", "power": 93, "price": 38, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Harry_Kane_2018.jpg"}, {"name": "کوین دی‌بروینه", "country": "بلژیک", "position": "هافبک", "emoji": "🧠", "power": 95, "price": 42, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Kevin_De_Bruyne_201807.jpg"}, {"name": "ویرژیل فن‌دایک", "country": "هلند", "position": "مدافع", "emoji": "🛡️", "power": 93, "price": 38, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Virgil_van_Dijk_2018.jpg"}, {"name": "زلاتان ابراهیموویچ", "country": "سوئد", "position": "مهاجم", "emoji": "🦁", "power": 94, "price": 40, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Zlatan_Ibrahimović_2018.jpg"}, {"name": "کریم بنزما", "country": "فرانسه", "position": "مهاجم", "emoji": "⚽", "power": 94, "price": 40, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Karim_Benzema_2018.jpg"}, {"name": "آندرس اینیستا", "country": "اسپانیا", "position": "هافبک", "emoji": "🎨", "power": 96, "price": 45, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Andrés_Iniesta_2018.jpg"}, {"name": "ژاوی", "country": "اسپانیا", "position": "هافبک", "emoji": "🧩", "power": 95, "price": 43, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Xavi_Hernández_2018.jpg"}, {"name": "سرخیو راموس", "country": "اسپانیا", "position": "مدافع", "emoji": "🧱", "power": 93, "price": 38, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Sergio_Ramos_2018.jpg"}, {"name": "تیری آنری", "country": "فرانسه", "position": "مهاجم", "emoji": "🚀", "power": 96, "price": 45, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Thierry_Henry_2018.jpg"}, {"name": "فرانچسکو توتی", "country": "ایتالیا", "position": "مهاجم", "emoji": "👑", "power": 94, "price": 40, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Francesco_Totti_2018.jpg"}, {"name": "پائولو مالدینی", "country": "ایتالیا", "position": "مدافع", "emoji": "🛡️", "power": 97, "price": 48, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Paolo_Maldini_2018.jpg"}, {"name": "رودری", "country": "اسپانیا", "position": "هافبک دفاعی", "emoji": "🔒", "power": 94, "price": 40, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Rodri_2023.jpg"}, {"name": "لامین یامال", "country": "اسپانیا", "position": "وینگر", "emoji": "🌟", "power": 92, "price": 36, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Lamine_Yamal_2024.jpg"}, {"name": "سون هیونگ مین", "country": "کره جنوبی", "position": "مهاجم", "emoji": "💫", "power": 92, "price": 36, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Son_Heung-min_2018.jpg"}, {"name": "رابرت لواندوفسکی", "country": "لهستان", "position": "مهاجم", "emoji": "🎯", "power": 94, "price": 40, "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Robert_Lewandowski_2018.jpg"}];
-playerCards.push(
-{name:'فدریکو والورده',country:'اروگوئه',position:'هافبک',emoji:'⚡',power:93,price:38,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Federico_Valverde_2022.jpg'},
-{name:'بوکایو ساکا',country:'انگلستان',position:'وینگر',emoji:'🏹',power:91,price:34,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Bukayo_Saka_2022.jpg'},
-{name:'پدری',country:'اسپانیا',position:'هافبک',emoji:'🧠',power:91,price:34,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Pedri_2022.jpg'},
-{name:'گاوی',country:'اسپانیا',position:'هافبک',emoji:'🔥',power:88,price:30,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Gavi_2022.jpg'},
-{name:'فیل فودن',country:'انگلستان',position:'وینگر',emoji:'💫',power:91,price:34,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Phil_Foden_2022.jpg'},
-{name:'برونو فرناندز',country:'پرتغال',position:'هافبک',emoji:'🎯',power:90,price:32,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Bruno_Fernandes_2021.jpg'},
-{name:'ترنت الکساندر آرنولد',country:'انگلستان',position:'مدافع',emoji:'🛡️',power:89,price:30,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Trent_Alexander-Arnold_2018.jpg'},
-{name:'اشرف حکیمی',country:'مراکش',position:'مدافع',emoji:'🚀',power:90,price:32,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Achraf_Hakimi_2022.jpg'},
-{name:'جانلوئیجی دوناروما',country:'ایتالیا',position:'دروازه‌بان',emoji:'🧤',power:91,price:34,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Gianluigi_Donnarumma_2021.jpg'},
-{name:'ویکتور اوسیمن',country:'نیجریه',position:'مهاجم',emoji:'🎯',power:90,price:32,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Victor_Osimhen_2023.jpg'},
-{name:'خویچا کواراتسخلیا',country:'گرجستان',position:'وینگر',emoji:'✨',power:90,price:32,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Khvicha_Kvaratskhelia_2022.jpg'},
-{name:'رافائل لیائو',country:'پرتغال',position:'وینگر',emoji:'💨',power:91,price:34,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Rafael_Leao_2022.jpg'},
-{name:'آنتوان گریزمان',country:'فرانسه',position:'مهاجم',emoji:'⭐',power:91,price:34,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Antoine_Griezmann_2018.jpg'},
-{name:'جمال موسیالا',country:'آلمان',position:'هافبک',emoji:'🎩',power:92,price:36,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Jamal_Musiala_2022.jpg'},
-{name:'فلوریان ویرتز',country:'آلمان',position:'هافبک',emoji:'🪄',power:92,price:36,img:'https://commons.wikimedia.org/wiki/Special:FilePath/Florian_Wirtz_2022.jpg'});
-function sellCard(i){let c=collection[i];if(!c)return;let value=Math.max(5,Math.round((c.price||20)*.6));if(!confirm(`${c.name} را در برابر ${value} سکه بفروشم؟`))return;collection.splice(i,1);coins+=value;saveCollection();save();renderCollection();renderSell();}
-function renderSell(){let el=$('sellCards');if(!collection.length){el.innerHTML='<div class="panel">هنوز کارتی در کلکسیون نداری.</div>';return}el.innerHTML=collection.map((c,i)=>`<article class="smallcard">${cardFace(c)}<p>ارزش فروش: ${Math.max(5,Math.round((c.price||20)*.6))} سکه</p><button class="gold" onclick="sellCard(${i})">فروش کارت</button></article>`).join('')}
-function accountEnter(){let u=$('userName').value.trim(),pw=$('userPass').value,display=$('displayName').value.trim()||u;if(!u||!pw){$('loginMsg').textContent='نام کاربری و رمز را وارد کن.';return}let users=JSON.parse(localStorage.fcUsers||'{}');if(users[u]&&users[u].pw!==pw){$('loginMsg').textContent='رمز اشتباه است.';return}if(!users[u])users[u]={pw,display};localStorage.fcUsers=JSON.stringify(users);localStorage.fcCurrent=JSON.stringify({u,display});if($('rememberMe').checked)localStorage.fcRemember='1';else localStorage.removeItem('fcRemember');$('loginGate').style.display='none';document.querySelector('.logo').textContent='⚽ فوتبال‌چی ۵ • '+display}
-function setLang(lang){localStorage.fcLang=lang;document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';if(lang==='en'){$('loginTitle').textContent='Create account / Sign in';$('displayName').placeholder='Display name';$('userName').placeholder='Username';$('userPass').placeholder='Password';$('enterBtn').textContent='Create account / Sign in';$('rememberMe').parentElement.lastChild.textContent=' Remember me';$('loginMsg').textContent='This prototype stores accounts only in this browser. It is not a secure online account yet.'}else{$('loginTitle').textContent='ساخت حساب کاربری / ورود';$('displayName').placeholder='اسم نمایشی';$('userName').placeholder='نام کاربری';$('userPass').placeholder='رمز عبور';$('enterBtn').textContent='ساخت حساب / ورود';$('loginMsg').textContent='حساب این نسخه فقط روی همین مرورگر ذخیره می‌شود؛ هنوز حساب آنلاین و امنِ سروری نیست.'}}
-if(localStorage.fcRemember==='1'&&localStorage.fcCurrent){let c=JSON.parse(localStorage.fcCurrent);$('loginGate').style.display='none';document.querySelector('.logo').textContent='⚽ فوتبال‌چی ۵ • '+c.display}
-setLang(localStorage.fcLang||'fa');
-playerCards.forEach(p=>{p.speed=Math.max(55,p.power-4+Math.floor(Math.random()*5));p.shoot=Math.max(55,p.power-2+Math.floor(Math.random()*5));p.defense=Math.max(45,p.power-20+Math.floor(Math.random()*8));p.skill=Math.max(55,p.power-1+Math.floor(Math.random()*5));p.tactic=Math.max(50,p.power-9+Math.floor(Math.random()*7))});
-function saveCollection(){localStorage.fcCollection=JSON.stringify(collection)}
-function cardFace(p){return `<div class="cardface"><img loading="lazy" src="${p.img||''}" alt="${p.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'" style="width:100%;height:135px;object-fit:cover;border-radius:12px"><div style="display:none;place-items:center;height:90px;font-size:46px">${p.emoji||'⚽'}</div><div><div style="font-size:25px">${p.emoji}</div><h3>${p.name}</h3><b>قدرت ${p.power}</b><p>${p.country||''} • ${p.position||''}</p></div></div>`}
-function makeCode(p){let idx=playerCards.findIndex(x=>x.name===p.name);if(idx<0)throw new Error('بازیکن در فهرست پیدا نشد');let rand=Math.random().toString(36).slice(2,8).toUpperCase();return `FC5-${idx.toString(36).toUpperCase().padStart(2,'0')}-${rand}`}
-function renderCollection(){$('collectionCards').innerHTML=collection.length?collection.map((c,i)=>`<article class="smallcard">${cardFace(c)}<p>کارت ${i+1}</p><button class="gold" onclick="sellCard(${i})">فروش به ${Math.max(5,Math.round((c.price||20)*.6))} سکه</button></article>`).join(''):'<div class="panel">هنوز کارتی اضافه نکردی. کد جایزه یا کد فروشگاه را بالا وارد کن.</div>'}
-function addCardByCode(){let input=$('cardCodeInput').value.trim().toUpperCase();let m5=input.match(/^FC5-([0-9A-Z]{2})-([A-Z0-9]{6})$/);let m4=input.match(/^FC4-(\d{2})-([A-Z0-9]{6})$/);if(!m5&&!m4){$('codeFeedback').textContent='❌ کد معتبر نیست. کد کامل را وارد کن.';return}let idx=m5?parseInt(m5[1],36):Number(m4[1])-1;let p=playerCards[idx];if(!p){$('codeFeedback').textContent='❌ بازیکن این کد پیدا نشد.';return}if(collection.some(c=>c.code===input)){$('codeFeedback').textContent='این کارت قبلاً به کلکسیون اضافه شده است.';return}collection.push({...p,code:input});saveCollection();$('codeFeedback').textContent=`✅ کارت ${p.name} با موفقیت اضافه شد!`;$('cardCodeInput').value='';renderCollection()}
-function renderShop(){$('shopCards').innerHTML=playerCards.map((p,i)=>`<article class="smallcard">${cardFace(p)}<p>قیمت: ${p.price} سکه</p><button onclick="buyCard(${i})">خرید و دریافت کد</button></article>`).join('')}
-function buyCard(i){let p=playerCards[i];if(coins<p.price){alert('سکه کافی نداری!');return}coins-=p.price;save();let code=makeCode(p);showCodeReward(p,code,'خرید موفق!','کد کارت خریداری‌شده:');renderShop()}
-let hand=[],round=0,myWins=0,botWins=0,matchOver=false;
-const challenges=[['⚡ راند سرعت','speed'],['🎯 راند شوت‌زنی','shoot'],['🛡️ راند دفاع','defense'],['🎩 راند دریبل و مهارت','skill'],['🧠 راند تاکتیک','tactic']];
-function stat(p,k){return ({speed:p.speed??Math.max(55,p.power-5),shoot:p.shoot??p.power,defense:p.defense??Math.max(45,p.power-18),skill:p.skill??Math.max(50,p.power-2),tactic:p.tactic??Math.max(50,p.power-8)})[k]}
-function newHand(){if(matchOver){round=0;myWins=0;botWins=0;matchOver=false}$('nextRoundBtn').disabled=true;hand=Array.from({length:3},()=>playerCards[Math.floor(Math.random()*playerCards.length)]);$('battleHand').innerHTML=hand.map((p,i)=>`<button class="battlecard" onclick="playCard(${i})">${p.img?`<img src="${p.img}" onerror="this.style.display='none'" style="width:100%;height:76px;object-fit:cover;border-radius:8px">`:p.emoji}<b>${p.name}</b>قدرت ${p.power}</button>`).join('');updateBattle()}
-function updateBattle(){$('battleScore').textContent=`تو ${myWins} - ${botWins} بات`;$('battleStatus').textContent=`راند ${Math.min(round+1,5)} از ۵`;$('roundBar').style.width=(round*20)+'%';$('roundChallenge').textContent=challenges[Math.min(round,4)][0]}
-function playCard(i){if(matchOver||$('nextRoundBtn').disabled===false)return;let mine=hand[i],bot=playerCards[Math.floor(Math.random()*playerCards.length)],key=challenges[round][1],a=stat(mine,key)+Math.floor(Math.random()*11),b=stat(bot,key)+Math.floor(Math.random()*11);let result=a>b?'تو این راند را بردی!':a<b?'بات این راند را برد!':'این راند مساوی شد!';if(a>b)myWins++;else if(a<b)botWins++;$('battleResult').textContent=`${challenges[round][0]} — تو: ${mine.name} (${a}) | بات: ${bot.name} (${b}). ${result}`;playTone(a>b?880:180);document.querySelectorAll('.battlecard').forEach(b=>b.disabled=true);round++;updateBattle();if(round<5){$('nextRoundBtn').disabled=false;$('nextRoundBtn').textContent='راند بعدی ←'}else finishMatch()}
-function nextRound(){if(matchOver){newHand();return}if(round>=5)return;newHand()}
-function finishMatch(){matchOver=true;$('nextRoundBtn').disabled=false;$('nextRoundBtn').textContent='مسابقه جدید';$('roundChallenge').textContent='🏁 پایان مسابقه پنج‌راندی';if(myWins>botWins){coins+=20;save();let reward=playerCards[Math.floor(Math.random()*playerCards.length)],code=makeCode(reward);$('battleResult').textContent=`🏆 مسابقه را ${myWins} به ${botWins} بردی! ۲۰ سکه گرفتی. کد کارت جایزه: ${code} — کارت ${reward.name}. آن را در کلکسیون وارد کن.`;showCodeReward(reward,code,'🏆 پیروزی در مسابقه!','کد کارت جایزه:');playTone(1000)}else if(myWins===botWins){$('battleResult').textContent=`🤝 مسابقه مساوی شد (${myWins}-${botWins}). این بار کدی دریافت نمی‌کنی؛ مسابقه جدیدی شروع کن.`}else{$('battleResult').textContent=`بات مسابقه را ${botWins} به ${myWins} برد. این بار کدی دریافت نمی‌کنی؛ دوباره تلاش کن.`}}
-function showCodeReward(p,code,title,label){$('rewardTitle').textContent=title;$('rewardText').textContent=`${label} ${p.name}`;$('rewardCode').textContent=code;$('rewardCode').dataset.code=code;$('reward').classList.add('show')}
-function copyRewardCode(){let c=$('rewardCode').dataset.code||'';if(navigator.clipboard?.writeText)navigator.clipboard.writeText(c).then(()=>alert('کد کپی شد!')).catch(()=>alert(c));else alert(c)}
-function closeReward(){$('reward').classList.remove('show')}
+// 1) قدرت بازیکن‌ها ثابت می‌ماند
+playerCards.forEach((p, i) => {
+  p.speed = Math.max(55, p.power - 3 + (i % 5));
+  p.shoot = Math.max(55, p.power - 2 + ((i * 3) % 5));
+  p.defense = Math.max(45, p.power - 18 + ((i * 7) % 8));
+  p.skill = Math.max(55, p.power - 1 + ((i * 2) % 5));
+  p.tactic = Math.max(50, p.power - 8 + ((i * 3) % 7));
+});
 
-function renderMatchSetup(){
- const el=$('matchSetup');
- if(!collection.length){el.innerHTML='<div class="hint">کلکسیونت خالی است؛ اول سه کارت بازیکن جمع کن.</div>';return}
- el.innerHTML=collection.map((p,i)=>`<label class="smallcard" style="display:flex;align-items:center;gap:9px;margin:7px 0"><input type="checkbox" class="matchPick" value="${i}" ${i<3?'checked':''}><span>${p.emoji||'⚽'} <b>${p.name}</b> — قدرت ${p.power}</span></label>`).join('');
+// 2) کد اختصاصی و ثابت برای هر بازیکن
+function makeCode(p) {
+  const i = playerCards.findIndex(x => x.name === p.name);
+  if (i < 0) throw new Error("بازیکن پیدا نشد");
+
+  const check = ((i + 17) * 31 + p.power * 7) % 1296;
+  return `FC6-${i.toString(36).toUpperCase().padStart(2, "0")}-${check.toString(36).toUpperCase().padStart(2, "0")}`;
 }
-function playMiniMatch(){
- const picks=[...document.querySelectorAll('.matchPick:checked')];
- if(picks.length!==3){alert('دقیقاً سه بازیکن انتخاب کن.');return}
- const team=picks.map(x=>collection[Number(x.value)]);
- const tactic=$('tactic').value,formation=$('formation').value;
- const base=team.reduce((s,p)=>s+(p.power||70),0)/3;
- const bonus={balanced:2,attack:tactic==='attack'?7:tactic==='counter'?4:0,defend:tactic==='defend'?7:0,counter:tactic==='counter'?7:0};
- const tacticBonus=tactic==='attack'?5:tactic==='defend'?4:tactic==='counter'?6:2;
- const formationBonus=formation==='1-2'?3:formation==='2-1'?2:1;
- const my=Math.max(0,Math.floor((base+tacticBonus+formationBonus+Math.random()*18-18)/22));
- const opp=Math.max(0,Math.floor((82+Math.random()*22+(tactic==='attack'?5:0))/22));
- const scoreA=Math.min(5,my),scoreB=Math.min(5,opp);
- $('matchPitch').style.display='block';
- $('pitchLineup').textContent=`🔵 ${team.map(p=>p.name).join(' • ')}  |  آرایش ${formation}  |  ${$('tactic').selectedOptions[0].text}`;
- $('matchScore').textContent=`${scoreA} - ${scoreB}`;
- $('matchCommentary').textContent=scoreA>scoreB?'🏆 بردی! هماهنگی کارت‌ها و تاکتیکت جواب داد.':scoreA===scoreB?'🤝 مسابقه مساوی شد؛ تاکتیک دیگری امتحان کن.':'🔴 این بار حریف برنده شد؛ ترکیب و تاکتیکت را تغییر بده.';
- if(scoreA>scoreB){coins+=10;save();$('matchCommentary').textContent+='  +۱۰ سکه جایزه گرفتی.'}
-}
-function openHelp(){$('helpModal').classList.add('show')}function closeHelp(){$('helpModal').classList.remove('show')}
 
-newHand();save();renderQ();renderCollection();
-</script></body></html>
+function addCardByCode() {
+  const input = $("cardCodeInput").value.trim().toUpperCase();
+  const match = input.match(/^FC6-([0-9A-Z]{2})-([0-9A-Z]{2})$/);
+
+  if (!match) {
+    $("codeFeedback").textContent = "❌ فرمت کد درست نیست.";
+    return;
+  }
+
+  const index = parseInt(match[1], 36);
+  const p = playerCards[index];
+
+  if (!p) {
+    $("codeFeedback").textContent = "❌ بازیکنی با این کد وجود ندارد.";
+    return;
+  }
+
+  const expected = makeCode(p);
+  if (input !== expected) {
+    $("codeFeedback").textContent = "❌ کد معتبر نیست.";
+    return;
+  }
+
+  if (collection.some(c => c.name === p.name)) {
+    $("codeFeedback").textContent = "این بازیکن قبلاً در کلکسیونت هست.";
+    return;
+  }
+
+  collection.push({ ...p, code: input });
+  saveCollection();
+  renderCollection();
+
+  $("codeFeedback").textContent = `✅ ${p.name} به کلکسیون اضافه شد!`;
+  $("cardCodeInput").value = "";
+}
+
+// 3) مسابقه خودکار 3 به 3
+let fcMatchAnimation = null;
+let fcMatchRunning = false;
+
+function playMiniMatch() {
+  const picks = [...document.querySelectorAll(".matchPick:checked")];
+
+  if (picks.length !== 3) {
+    alert("دقیقاً سه بازیکن از کلکسیون انتخاب کن.");
+    return;
+  }
+
+  if (fcMatchAnimation) cancelAnimationFrame(fcMatchAnimation);
+
+  const mine = picks.map(x => collection[Number(x.value)]);
+  const available = playerCards.filter(p => !mine.some(m => m.name === p.name));
+  const opponents = [...available]
+    .sort(() => Math.random() - .5)
+    .slice(0, 3);
+
+  if (opponents.length !== 3) {
+    alert("بازیکن کافی برای ساخت تیم حریف وجود ندارد.");
+    return;
+  }
+
+  const pitch = $("matchPitch");
+  pitch.style.display = "block";
+  pitch.innerHTML = `
+    <div style="background:#102b23;border-radius:16px;padding:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <b>🏆 لیگ فوتبال‌چی</b>
+        <b id="fcClock">۰۰:۰۰</b>
+      </div>
+      <div style="display:flex;justify-content:space-around;font-size:23px;font-weight:900;padding:10px">
+        <span>🔵 <b id="fcMyScore">۰</b></span>
+        <span>🔴 <b id="fcOppScore">۰</b></span>
+      </div>
+      <canvas id="fcPitch" style="width:100%;display:block;border:2px solid #d5efc0;border-radius:12px;background:#267a43;touch-action:pan-y"></canvas>
+      <div id="fcComment" style="text-align:center;color:#e9ffe8;padding:10px;min-height:38px">⚽ مسابقه شروع شد!</div>
+      <div style="display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;color:white;font-size:12px">
+        <span>🔵 ${mine.map(p=>p.name).join("، ")}</span>
+        <span>🔴 ${opponents.map(p=>p.name).join("، ")}</span>
+      </div>
+      <button class="secondary" style="margin-top:12px;width:100%" onclick="stopFootballchiMatch()">توقف مسابقه</button>
+    </div>`;
+
+  const canvas = $("fcPitch");
+  const ctx = canvas.getContext("2d");
+  const W = 900, H = 520;
+  canvas.width = W;
+  canvas.height = H;
+
+  const makePlayer = (p, team, x, y, role) => ({
+    data:p, team, x, y, homeX:x, homeY:y,
+    vx:0, vy:0, role
+  });
+
+  const blue = [
+    makePlayer(mine[0], 0, 180, 260, "forward"),
+    makePlayer(mine[1], 0, 100, 145, "mid"),
+    makePlayer(mine[2], 0, 100, 375, "def")
+  ];
+
+  const red = [
+    makePlayer(opponents[0], 1, 720, 260, "forward"),
+    makePlayer(opponents[1], 1, 800, 145, "mid"),
+    makePlayer(opponents[2], 1, 800, 375, "def")
+  ];
+
+  const players = [...blue, ...red];
+
+  let ball = { x:450, y:260, vx:0, vy:0, owner:null };
+  let scoreBlue = 0, scoreRed = 0;
+  let elapsed = 0, last = performance.now();
+  let passCooldown = 0, shotCooldown = 0;
+  let finished = false;
+  let lastComment = "⚽ بازی شروع شد!";
+  let goalPause = 0;
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const dist = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+
+  function comment(text) {
+    lastComment = text;
+    const el = $("fcComment");
+    if (el) el.textContent = text;
+  }
+
+  function separatePlayers() {
+    for (let i=0; i<players.length; i++) {
+      for (let j=i+1; j<players.length; j++) {
+        const a=players[i], b=players[j];
+        const dx=b.x-a.x, dy=b.y-a.y;
+        const d=Math.hypot(dx,dy);
+        if (d < 29) {
+          const angle = d ? Math.atan2(dy,dx) : Math.random()*6.28;
+          const push=(29-d)*.52;
+          a.x-=Math.cos(angle)*push;
+          a.y-=Math.sin(angle)*push;
+          b.x+=Math.cos(angle)*push;
+          b.y+=Math.sin(angle)*push;
+        }
+      }
+    }
+  }
+
+  function movePlayer(p, tx, ty, dt) {
+    const dx=tx-p.x, dy=ty-p.y;
+    const d=Math.hypot(dx,dy)||1;
+    const speed=1.15+(p.data.speed||75)*.012;
+    const amount=Math.min(d,speed*dt*60);
+    p.x+=dx/d*amount;
+    p.y+=dy/d*amount;
+    p.x=clamp(p.x,25,W-25);
+    p.y=clamp(p.y,30,H-30);
+  }
+
+  function nearestPlayer(team, target) {
+    return team.reduce((best,p)=>dist(p,target)<dist(best,target)?p:best,team[0]);
+  }
+
+  function passBall(p, team) {
+    const mates=team.filter(x=>x!==p);
+    const target=mates.sort((a,b)=>
+      (p.team===0?b.x-a.x:a.x-b.x)
+    )[0];
+
+    if (!target) return;
+    const dx=target.x-p.x, dy=target.y-p.y;
+    const d=Math.hypot(dx,dy)||1;
+    ball.owner=null;
+    ball.x=p.x; ball.y=p.y;
+    ball.vx=dx/d*7.5;
+    ball.vy=dy/d*7.5;
+    passCooldown=2.2;
+    comment(`پاس ${p.data.name} به هم‌تیمی!`);
+    playTone(480);
+  }
+
+  function shootBall(p) {
+    const goalX=p.team===0?W-8:8;
+    const goalY=H/2+(Math.random()-.5)*65;
+    const dx=goalX-p.x, dy=goalY-p.y;
+    const d=Math.hypot(dx,dy)||1;
+    ball.owner=null;
+    ball.x=p.x; ball.y=p.y;
+    const power=8+(p.data.shoot||75)*.045;
+    ball.vx=dx/d*power;
+    ball.vy=dy/d*power;
+    shotCooldown=2.5;
+    comment(`شوت ${p.data.name}!`);
+    playTone(700);
+  }
+
+  function update(dt) {
+    elapsed+=dt;
+    passCooldown=Math.max(0,passCooldown-dt);
+    shotCooldown=Math.max(0,shotCooldown-dt);
+
+    if (goalPause>0) {
+      goalPause-=dt;
+      return;
+    }
+
+    const owner=ball.owner;
+
+    if (owner) {
+      const team=owner.team===0?blue:red;
+      const enemy=owner.team===0?red:blue;
+      const goalX=owner.team===0?W-12:12;
+      const distanceToGoal=Math.abs(goalX-owner.x);
+      const nearestEnemy=nearestPlayer(enemy,owner);
+
+      movePlayer(owner,goalX,clamp(H/2+(owner.y-H/2)*.35,100,H-100),dt);
+
+      team.filter(p=>p!==owner).forEach((p,i)=>{
+        const tx=owner.x+(owner.team===0?-90:90);
+        movePlayer(p,clamp(tx,40,W-40),p.homeY+(owner.y-H/2)*.25,dt);
+      });
+
+      enemy.forEach((p,i)=>{
+        const target=i===0?owner:{x:owner.x+(owner.team===0?65:-65),y:owner.y+(i===1?-55:55)};
+        movePlayer(p,target.x,target.y,dt);
+      });
+
+      const canShoot=distanceToGoal<235;
+      const pressured=dist(owner,nearestEnemy)<65;
+
+      if (canShoot && shotCooldown===0) {
+        shootBall(owner);
+      } else if (pressured && passCooldown===0) {
+        passBall(owner,team);
+      }
+
+      if (ball.owner) {
+        ball.x=owner.x+(owner.team===0?15:-15);
+        ball.y=owner.y;
+      }
+    } else {
+      const chaser=nearestPlayer(players,ball);
+      players.forEach(p=>{
+        if (p===chaser) movePlayer(p,ball.x,ball.y,dt);
+        else movePlayer(p,p.homeX+(ball.x-W/2)*.13,p.homeY+(ball.y-H/2)*.1,dt);
+      });
+
+      ball.x+=ball.vx*dt*60;
+      ball.y+=ball.vy*dt*60;
+      ball.vx*=Math.pow(.985,dt*60);
+      ball.vy*=Math.pow(.985,dt*60);
+
+      if (dist(chaser,ball)<22 && Math.hypot(ball.vx,ball.vy)<5) {
+        ball.owner=chaser;
+        ball.vx=ball.vy=0;
+        comment(`${chaser.data.name} توپ رو گرفت.`);
+      }
+    }
+
+    separatePlayers();
+
+    if (ball.y<25 || ball.y>H-25) ball.vy*=-.7;
+    if (ball.x<8 && Math.abs(ball.y-H/2)<82) {
+      scoreRed++;
+      goal("🔴 تیم حریف گل زد!");
+    } else if (ball.x>W-8 && Math.abs(ball.y-H/2)<82) {
+      scoreBlue++;
+      goal("🔵 گل برای تیم تو!");
+    } else {
+      ball.x=clamp(ball.x,8,W-8);
+      ball.y=clamp(ball.y,25,H-25);
+    }
+  }
+
+  function goal(text) {
+    ball.owner=null;
+    ball.x=W/2; ball.y=H/2; ball.vx=ball.vy=0;
+    players.forEach((p,i)=>{
+      p.x=p.homeX; p.y=p.homeY;
+    });
+    goalPause=1.3;
+    comment("⚽ گلللل! "+text);
+    $("fcMyScore").textContent=scoreBlue;
+    $("fcOppScore").textContent=scoreRed;
+    playTone(950);
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+
+    for(let i=0;i<10;i++){
+      ctx.fillStyle=i%2?"#287d45":"#31894c";
+      ctx.fillRect(i*W/10,0,W/10,H);
+    }
+
+    ctx.strokeStyle="#ffffffaa";
+    ctx.lineWidth=3;
+    ctx.strokeRect(8,8,W-16,H-16);
+    ctx.beginPath();
+    ctx.moveTo(W/2,8);ctx.lineTo(W/2,H-8);
+    ctx.stroke();
+    ctx.beginPath();ctx.arc(W/2,H/2,75,0,Math.PI*2);ctx.stroke();
+    ctx.strokeRect(8,H/2-105,100,210);
+    ctx.strokeRect(W-108,H/2-105,100,210);
+
+    ctx.fillStyle="#e9fff0";
+    ctx.fillRect(0,H/2-70,12,140);
+    ctx.fillRect(W-12,H/2-70,12,140);
+
+    players.forEach(p=>{
+      ctx.beginPath();
+      ctx.fillStyle=p.team===0?"#238cff":"#f04444";
+      ctx.arc(p.x,p.y,17,0,Math.PI*2);
+      ctx.fill();
+      ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.stroke();
+      ctx.fillStyle="#fff";
+      ctx.font="bold 12px Tahoma";
+      ctx.textAlign="center";
+      ctx.fillText(p.data.name.slice(0,8),p.x,p.y-25);
+    });
+
+    ctx.beginPath();
+    ctx.fillStyle="#fff";
+    ctx.arc(ball.x,ball.y,8,0,Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle="#222";ctx.lineWidth=2;ctx.stroke();
+  }
+
+  function finish() {
+    finished=true;
+    fcMatchRunning=false;
+    const won=scoreBlue>scoreRed;
+    const tied=scoreBlue===scoreRed;
+
+    if(won) {
+      coins+=15;
+      save();
+      comment(`🏆 بردی! ۱۵ سکه جایزه گرفتی. نتیجه ${scoreBlue} - ${scoreRed}`);
+    } else if(tied) {
+      comment(`🤝 مساوی شد! نتیجه ${scoreBlue} - ${scoreRed}`);
+    } else {
+      comment(`🔴 این بار حریف برد. نتیجه ${scoreBlue} - ${scoreRed}`);
+    }
+
+    $("fcClock").textContent="پایان";
+  }
+
+  function frame(now) {
+    if(finished || !fcMatchRunning) return;
+
+    const dt=Math.min((now-last)/1000,.04);
+    last=now;
+
+    update(dt);
+    draw();
+
+    const remaining=Math.max(0,60-elapsed);
+    const mm=Math.floor(remaining);
+    $("fcClock").textContent=`${String(mm).padStart(2,"0")}`;
+
+    if(elapsed>=60) {
+      finish();
+      return;
+    }
+
+    fcMatchAnimation=requestAnimationFrame(frame);
+  }
+
+  fcMatchRunning=true;
+  draw();
+  fcMatchAnimation=requestAnimationFrame(frame);
+}
+
+function stopFootballchiMatch() {
+  fcMatchRunning=false;
+  if(fcMatchAnimation) cancelAnimationFrame(fcMatchAnimation);
+  const el=$("fcComment");
+  if(el) el.textContent="مسابقه متوقف شد.";
+}
+
